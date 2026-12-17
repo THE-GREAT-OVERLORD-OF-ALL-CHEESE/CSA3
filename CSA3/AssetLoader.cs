@@ -4,7 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Xml.Linq;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace CheeseMods.CSA3
@@ -22,6 +22,29 @@ namespace CheeseMods.CSA3
             ScanAssets(workshopModsDir);
         }
 
+        //this is intended to be used via reflection from the ModLoader
+        // ReSharper disable once UnusedMember.Global
+        public static void ScanFolder(string steamId)
+        {
+            var modDir = Path.Combine(Directory.GetCurrentDirectory(), @"..\..\workshop\content\3018410")
+                                  + @"\" + steamId;
+            foreach (var file in new DirectoryInfo(modDir).GetFiles())
+            {
+                if (!file.Name.EndsWith(".csa") || 
+                    localAssetBundles.Any(b => b.bundleFile.Name == file.Name)) 
+                    continue;
+                Debug.Log($"CSA bundle found: {file.Name}");
+                LoadAsset(new LocalAssetBundle(file)).Forget();
+            }
+        }
+        
+        public static async UniTaskVoid LoadAsset(LocalAssetBundle assetBundle)
+        {
+            var task = VTOLTaskProgressManager.RegisterTask(Main.instance, "CSA3: Loading asset: " + assetBundle.Name);
+            await assetBundle.Load();
+            task.FinishTask();
+        }
+
         public static void ScanAssets(string dir)
         {
             Debug.Log($"Searching for assets in {dir}");
@@ -33,7 +56,7 @@ namespace CheeseMods.CSA3
                 {
                     foreach (FileInfo files in item.GetFiles())
                     {
-                        if (files.Name.EndsWith(".csa") && !localAssetBundles.Any(b => b.bundleFile.Name == files.Name))
+                        if (files.Name.EndsWith(".csa") && localAssetBundles.All(b => b.bundleFile.Name != files.Name))
                         {
                             Debug.Log($"CSA bundle found: {files.Name}");
                             localAssetBundles.Add(new LocalAssetBundle(files));
