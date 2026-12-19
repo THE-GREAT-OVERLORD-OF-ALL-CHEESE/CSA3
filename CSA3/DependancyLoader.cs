@@ -3,7 +3,6 @@ using Cysharp.Threading.Tasks;
 using SteamQueries.Models;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using UnityEngine;
 
 namespace CheeseMods.CSA3

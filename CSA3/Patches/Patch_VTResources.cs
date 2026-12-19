@@ -79,6 +79,12 @@ namespace CheeseMods.CSA3.Patches
                 __result = null;
                 return true;
             }
+            if (StaticObjectImporter.TryGetPackedStaticObject(id, out _))
+            {
+                // Asset was a packed CSO
+                __result = null;
+                return true;
+            }
 
             CSA3_CustomObject customObject = AssetLoader.GetCustomObject(CustomObjectType.StaticObject, id);
             if (customObject is CSA3_StaticObject staticObject)
@@ -92,11 +98,12 @@ namespace CheeseMods.CSA3.Patches
             if (customObject is CSA3_StaticObject staticObject2)
             {
                 // Failsafe
+                Debug.LogError($"CSA3: Tried to retrive static object ({id}), it doesn't seem to exist, falling back to failsafe");
                 __result = staticObject2.gameObject;
                 return false;
             }
 
-            Debug.LogError("Bro, whos deleting my failsafe prefabs???");
+            Debug.LogError("CSA3: Bro, whos deleting my failsafe prefabs???");
             __result = null;
             return true;
         }

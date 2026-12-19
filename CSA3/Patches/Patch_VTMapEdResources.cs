@@ -78,6 +78,7 @@ namespace CheeseMods.CSA3.Patches
             customObject = AssetLoader.GetCustomObject(CustomObjectType.MapObject, Consts.mapObjectFailsafeId);
             if (customObject is CSA3_MapObject mapObject2)
             {
+                Debug.LogError($"CSA3: Tried to retrive map object ({id}), it doesn't seem to exist, falling back to failsafe");
                 __result = mapObject2.gameObject.GetComponent<VTMapEdPrefab>();
                 return false;
             }
